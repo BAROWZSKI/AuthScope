@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}API Security Workbench{% endblock %}{% block breadcrumb %}API Testing{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">API AUTHORIZATION TESTING · FUNCTIONAL MVP</span><h1>API Security <span class="heading-period">Workbench.</span></h1><p>Replay HTTP requests with distinct test identities. Investigate BOLA, BFLA and BOPLA in controlled scope. Save redacted evidence without persisting credentials.</p></div>
+<div class="feature-grid">
+ <section class="feature compact"><div class="feature-icon">◉</div><h3>BOLA · Object ownership</h3><p>Owner vs. another user's bearer token; check whether an unrelated identity can read the same object.</p></section>
+ <section class="feature compact"><div class="feature-icon">▣</div><h3>BFLA · Function access</h3><p>Admin vs. regular user; compare access to a declared privileged endpoint.</p></section>
+ <section class="feature compact"><div class="feature-icon">◇</div><h3>BOPLA · Property access</h3><p>Inspect sensitive response fields; run a write/mass-assignment demonstration on localhost only.</p></section>
+</div>
+<section class="panel space-top"><div class="panel-head"><h2>Start with the built-in API lab</h2><span class="pill">NO EXTERNAL SCANNERS</span></div><p class="section-intro">Start <code>python samples/unsafe_api_lab.py</code> in a second terminal, then create a prepared project with four vulnerable local endpoints. The fixture listens only on 127.0.0.1:8765.</p>
+<form method="post" action="{{ url_for('projects.load_api_lab') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn primary" type="submit">Create prepared API lab project ↗</button></form></section>
+<section class="panel space-top"><div class="panel-head"><h2>Open an existing project</h2><a class="text-link" href="{{ url_for('projects.index') }}">Create project →</a></div>
+{% if projects %}<div class="project-list">{% for project in projects %}<a class="project-row" href="{{ url_for('api.overview',project_id=project.id) }}"><div class="project-avatar">⌘</div><div><strong>{{ project.name }}</strong><span>{{ project.scope_host }}{% if project.lab_mode %} · localhost lab{% endif %}</span></div><span class="row-arrow">↗</span></a>{% endfor %}</div>{% else %}<div class="empty"><p>No projects yet. Create the prepared lab or add a scoped project.</p></div>{% endif %}</section>
+{% endblock %}

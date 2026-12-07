@@ -1,0 +1,8 @@
+<div class="check-item" id="check-{{ item[0] }}">
+ <div class="check-title"><span class="check-indicator {{ 'is-done' if saved and saved.state=='done' else 'is-review' if saved and saved.state=='review' else '' }}">{{ '✓' if saved and saved.state=='done' else '◌' }}</span><div><strong>{{ item[1] }}</strong><small>{{ item[3] }}</small></div><span class="check-tool">{{ item[2] }}</span></div>
+ <form class="check-controls" method="post" action="{{ url_for('recon.checklist_update',project_id=project.id,step_id=item[0]) }}" hx-post="{{ url_for('recon.checklist_update',project_id=project.id,step_id=item[0]) }}" hx-target="#check-{{ item[0] }}" hx-swap="outerHTML">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+ <select name="state" aria-label="Checklist state for {{ item[1] }}"><option value="todo" {% if not saved or saved.state=='todo' %}selected{% endif %}>Not started</option><option value="review" {% if saved and saved.state=='review' %}selected{% endif %}>Needs review</option><option value="done" {% if saved and saved.state=='done' %}selected{% endif %}>Completed ✓</option></select>
+ <input name="evidence" maxlength="800" placeholder="Evidence, URLs, notes, follow-up…" value="{{ saved.evidence if saved else '' }}" aria-label="Evidence for {{ item[1] }}"><button type="submit" class="mini-btn">Save</button>
+ </form>
+</div>

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}Home{% endblock %}{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<section class="hero">
+ <div class="hero-content"><span class="eyebrow"><i class="pulse"></i> YOUR LOCAL SECURITY WORKSPACE</span>
+ <h1>Discover deeper.<br><em>Understand more.</em></h1>
+ <p>One intentional workspace for reconnaissance, HTTP traffic intelligence and API authorization testing. Built for the curious. Designed to stay on your machine.</p>
+ <div class="actions"><a class="btn primary" href="{{ url_for('projects.index') }}">Launch workspace <span>↗</span></a><a class="btn secondary" href="{{ url_for('dashboard.api_testing') }}">Open API testing <span>→</span></a></div>
+ <div class="hero-note"><span>✳</span> Local-first &nbsp;·&nbsp; Open tooling &nbsp;·&nbsp; No paid APIs</div></div>
+ <div class="cube-stage" id="cube-stage" role="img" aria-label="Interactive rotating geometric cube. Drag to rotate.">
+  <div class="cube-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="cube" id="cube"><div class="face front"><span>AS</span></div><div class="face back"><span>∞</span></div><div class="face left"><span>01</span></div><div class="face right"><span>02</span></div><div class="face top"><span>◆</span></div><div class="face bottom"><span>◇</span></div></div>
+  <div class="cube-tip">⟲ &nbsp; DRAG TO ROTATE</div>
+ </div>
+</section>
+<div class="section-heading"><div><span class="eyebrow">THE WORKSPACE</span><h2>Everything in its place.</h2></div><span class="muted small">Focused modules. No noise.</span></div>
+<div class="feature-grid">
+ <a class="feature" href="{{ url_for('projects.index') }}"><div class="feature-head"><div class="feature-icon">◎</div><span class="status-dot good">AVAILABLE</span></div><h3>Recon Engine</h3><p>Passive discovery, crawling, path enumeration, technology checks and evidence-backed checklist progression.</p><div class="feature-bottom">4 integrated tools <span>↗</span></div></a>
+ <a class="feature" href="{{ url_for('dashboard.api_testing') }}"><div class="feature-head"><div class="feature-icon">⌘</div><span class="status-dot planned">FUNCTIONAL MVP</span></div><h3>API Security Lab</h3><p>Multi-identity GET replay, BOLA / BFLA comparisons, BOPLA response checks and a local mass-assignment lab.</p><div class="feature-bottom">Open API workbench <span>↗</span></div></a>
+ <a class="feature" href="{{ url_for('projects.index') }}"><div class="feature-head"><div class="feature-icon">▤</div><span class="status-dot good">AVAILABLE</span></div><h3>Projects & evidence</h3><p>Keep authorized scope, scan runs, checklists, findings and traffic metadata together in a single SQLite workspace.</p><div class="feature-bottom">Manage projects <span>↗</span></div></a>
+</div>
+<div class="section-heading section-heading-second"><div><span class="eyebrow">AT A GLANCE</span><h2>Your workspace pulse.</h2></div><a class="text-link" href="{{ url_for('projects.index') }}">All projects →</a></div>
+<div class="stat-grid"><div class="stat"><span>Projects</span><strong>{{ stats.projects }}</strong><small>Tracked scopes</small></div><div class="stat"><span>Scan runs</span><strong>{{ stats.runs }}</strong><small>Queued and completed</small></div><div class="stat"><span>Discoveries</span><strong>{{ stats.findings }}</strong><small>Stored results</small></div><div class="stat"><span>HAR requests</span><strong>{{ stats.traffic }}</strong><small>Traffic metadata</small></div></div>
+{% if projects %}<div class="section-heading section-heading-second"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Recent projects</h2></div></div><div class="project-list">{% for project in projects %}<a class="project-row" href="{{ url_for('recon.overview',project_id=project.id) }}"><div class="project-avatar">{{ project.name[0]|upper }}</div><div><strong>{{ project.name }}</strong><span>{{ project.scope_host }}</span></div><div class="row-meta">{{ project.runs }} runs &nbsp;·&nbsp; {{ project.findings }} discoveries</div><span class="row-arrow">↗</span></a>{% endfor %}</div>{% endif %}
+{% endblock %}

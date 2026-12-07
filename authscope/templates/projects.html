@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Projects{% endblock %}{% block breadcrumb %}Projects{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">YOUR TARGET WORKSPACE</span><h1>Projects <span class="heading-period">.</span></h1><p>Define an authorized target scope before initiating reconnaissance or API tests.</p></div>
+<div class="two-column">
+ <section class="panel"><div class="panel-head"><h2>Create a project</h2><span class="pill">01 / SETUP</span></div>
+  <form method="post" action="{{ url_for('projects.create') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+   <label for="name">PROJECT NAME</label><input required id="name" name="name" maxlength="100" placeholder="e.g. Acme Bug Bounty">
+   <label for="scope">ROOT HOST / DOMAIN</label><input required id="scope" name="scope" placeholder="e.g. example.com" autocomplete="off"><small>Only hostname. Explicit scope: no URL paths or wildcard characters.</small>
+   <label class="checkline"><input type="checkbox" name="include_subdomains" checked><span>Include explicitly authorized subdomains</span></label>
+   <label class="checkline"><input type="checkbox" name="lab_mode"><span>Local loopback lab mode (localhost / 127.0.0.1)</span></label>
+   <div class="info-strip">Only scan assets you are authorized to test. Program-specific exclusions and automation policies still apply.</div>
+   <button class="btn primary wide" type="submit">Create project <span>↗</span></button>
+  </form>
+ </section>
+ <section class="panel"><div class="panel-head"><h2>Saved projects</h2><span class="pill">{{ projects|length }} TOTAL</span></div>
+ <form method="post" action="{{ url_for('projects.load_demo') }}" class="demo-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>New here? Explore a preloaded sample HAR dataset.</span><button class="mini-btn" type="submit">Load demo ↗</button></form>
+ <form method="post" action="{{ url_for('projects.load_api_lab') }}" class="demo-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><span>Start API authorization testing on localhost.</span><button class="mini-btn" type="submit">Create API lab ↗</button></form>
+ {% if projects %}<div class="project-list embedded">{% for project in projects %}<a class="project-row" href="{{ url_for('recon.overview',project_id=project.id) }}"><div class="project-avatar">{{ project.name[0]|upper }}</div><div><strong>{{ project.name }}</strong><span>{{ project.scope_host }}{% if project.include_subdomains %} · + subdomains{% endif %}</span></div><span class="row-arrow">↗</span></a>{% endfor %}</div>{% else %}<div class="empty"><span>◈</span><h3>Nothing here yet.</h3><p>Your first project will appear here.</p></div>{% endif %}
+ </section>
+</div>{% endblock %}

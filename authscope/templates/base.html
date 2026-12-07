@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#f5e7e2">
+ <title>{% block title %}AuthScope{% endblock %} · Local Security Workspace</title>
+ <link rel="stylesheet" href="{{ url_for('static',filename='css/main.css') }}">
+ <script src="{{ url_for('static',filename='vendor/htmx.min.js') }}" defer></script>
+ <script src="{{ url_for('static',filename='js/app.js') }}" defer></script>
+</head>
+<body>
+ <div class="shell">
+  <aside class="sidebar" id="sidebar">
+   <a class="brand" href="{{ url_for('dashboard.index') }}"><span class="brandmark">◈</span><span>AUTH<span class="brand-light">SCOPE</span><small>LOCAL RESEARCH SUITE</small></span></a>
+   <div class="nav-label">WORKSPACE</div>
+   <nav class="nav">
+    <a class="navitem {% if page=='home' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><span class="navico">⌂</span> Overview</a>
+    <a class="navitem {% if page=='projects' %}active{% endif %}" href="{{ url_for('projects.index') }}"><span class="navico">▤</span> Projects</a>
+    <a class="navitem {% if page=='recon' %}active{% endif %}" href="{{ url_for('projects.index') }}"><span class="navico">◎</span> Recon Engine <span class="dot-active"></span></a>
+    <a class="navitem {% if page=='api' %}active{% endif %}" href="{{ url_for('dashboard.api_testing') }}"><span class="navico">⌘</span> API Testing <span class="dot-active"></span></a>
+   </nav>
+   <div class="nav-label nav-label-later">PLATFORM</div>
+   <nav class="nav"><a class="navitem" href="{{ url_for('projects.index') }}"><span class="navico">◷</span> Saved work</a></nav>
+   <div class="side-bottom"><span class="online-dot"></span> Running locally <span class="side-version">v1.0</span><p>No cloud. No subscriptions.<br>Your machine, your workspace.</p></div>
+  </aside>
+  <div class="main-area">
+   <header class="topbar"><button class="menu-toggle" id="menu-toggle" aria-label="Toggle sidebar">☰</button><span class="breadcrumb">AUTH<span class="light">SCOPE</span> <span class="chevron">/</span> {% block breadcrumb %}Workspace{% endblock %}</span><div class="top-right"><span class="tiny-circle"></span> Local environment <span class="top-clock" id="local-clock">--:--</span></div></header>
+   <main class="content">
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="notices">{% for kind,msg in messages %}<div class="notice {{ kind }}">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+   </main>
+   <footer class="footer">AUTH<span>SCOPE</span> · Designed for responsible, authorized security research. <span>v1.0.0 • LOCAL</span></footer>
+  </div>
+ </div>
+</body></html>

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}API Test Result{% endblock %}{% block breadcrumb %}API Testing / Result {{ run.id }}{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">API TEST EVIDENCE · #{{ run.id }}</span><h1>Authorization test result<span class="heading-period">.</span></h1><p>{{ result.test_type|upper }} · {{ run.created_at }} · {{ project.name }}</p></div>
+<section class="panel"><div class="panel-head"><h2>{{ result.verdict|upper|replace('_',' ') }}</h2><span class="pill">{{ result.test_type|upper }}</span></div>
+<div class="info-strip">{{ result.reason }}</div>
+<p><code>{{ result.method }} {{ result.url }}</code></p>
+<div class="two-column api-result-cols"><div><h3>Identity A · baseline</h3><div class="api-status">HTTP {{ result.baseline.status }}</div><pre class="api-evidence">{{ result.baseline.redacted_preview }}</pre><small>Response fields: {{ result.baseline.json_fields|join(', ') }}</small></div>
+<div><h3>Identity B / verification</h3>{% if result.candidate %}<div class="api-status">HTTP {{ result.candidate.status }}</div><pre class="api-evidence">{{ result.candidate.redacted_preview }}</pre><small>Response fields: {{ result.candidate.json_fields|join(', ') }}</small>{% else %}<p class="section-intro">No comparison identity for this test.</p>{% endif %}</div></div>
+{% if result.get('observed_fields') %}<p><strong>Observed candidate properties:</strong> {{ result.observed_fields|join(', ') }}</p>{% endif %}
+{% if result.id_candidates %}<p><strong>Potential object identifiers:</strong> {{ result.id_candidates|join(', ') }}</p>{% endif %}
+<div class="info-strip space-top">A “potential” result is NOT a confirmed vulnerability. Confirm ownership, role policies and actual exposed data before reporting. Secrets are not stored; response previews are redacted.</div>
+<a class="btn secondary space-top" href="{{ url_for('api.overview',project_id=project.id) }}">Back to API workbench ←</a></section>
+{% endblock %}

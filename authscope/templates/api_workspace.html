@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block title %}API · {{ project.name }}{% endblock %}{% block breadcrumb %}Projects / {{ project.name }} / API{% endblock %}
+{% block content %}
+<div class="page-heading flex-heading"><div><span class="eyebrow">API AUTHORIZATION LAB · {{ project.scope_host }}</span><h1>API Testing<span class="heading-period">.</span></h1><p>{{ project.name }} · Credentials remain transient. Tests use bounded GET requests; writes are lab-only.</p></div><a class="btn secondary" href="{{ url_for('projects.detail',project_id=project.id) }}">Project overview ↗</a></div>
+<div class="two-column api-grid">
+<section class="panel"><div class="panel-head"><h2>1 · Import endpoints</h2><span class="pill">SCOPED</span></div>
+ <form class="stack" method="post" action="{{ url_for('api.import_har',project_id=project.id) }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>BURP / BROWSER HAR</label><input type="file" name="har" accept=".har,application/json" required><small>Imports method and path only. Authentication, query strings, and bodies are discarded.</small><button class="btn secondary" type="submit">Import HAR requests ↗</button></form>
+ {% if project.lab_mode %}<form class="stack space-top" method="post" action="{{ url_for('api.seed_demo',project_id=project.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="mini-btn">Add localhost API sample requests</button></form>{% endif %}
+</section>
+<section class="panel"><div class="panel-head"><h2>2 · Add a request template</h2><span class="pill">MANUAL</span></div>
+<form method="post" class="stack" action="{{ url_for('api.add_template',project_id=project.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="api-label">LABEL</label><input name="label" id="api-label" placeholder="e.g. Order details / BOLA">
+<label for="api-method">METHOD</label><select id="api-method" name="method"><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option><option>HEAD</option></select>
+<label for="api-url">IN-SCOPE ABSOLUTE URL</label><input id="api-url" type="url" name="url" required placeholder="http://127.0.0.1:8765/api/orders/101">
+<label for="api-body">OPTIONAL JSON BODY</label><textarea id="api-body" name="body" rows="2" placeholder='{"username":"alice"}'></textarea><small>Do not paste credentials, PII, secrets or production data. GET-only replays and comparisons are supported in this MVP.</small><button class="btn primary" type="submit">Save request template ↗</button></form>
+</section>
+</div>
+<section class="panel space-top"><div class="panel-head"><h2>3 · Endpoint inventory</h2><span class="pill">{{ templates|length }} REQUESTS</span></div>
+{% if templates %}<div class="api-inventory">{% for t in templates %}<div class="api-template"><div class="api-template-meta"><strong><span class="method">{{ t.method }}</span> {{ t.label }}</strong><code>{{ t.url }}</code><small>{{ t.source }}</small>{% set ids=candidates(t.url,t.body) %}{% if ids %}<div class="token-list">{% for id in ids %}<code>{{ id }}</code>{% endfor %}</div>{% endif %}</div><form action="{{ url_for('api.delete_template',project_id=project.id,template_id=t.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="mini-btn" type="submit" aria-label="Delete request">Remove</button></form></div>{% endfor %}</div>{% else %}<div class="empty"><p>No requests. Import a HAR, add a URL, or load the local sample templates.</p></div>{% endif %}
+</section>
+<section class="panel space-top"><div class="panel-head"><h2>4 · Configure authorization test</h2><span class="pill">NO TOKEN STORAGE</span></div>
+<p class="section-intro">Provide credentials for two test identities you control. BOLA: A = object owner, B = different non-owner. BFLA: A = admin, B = normal user. BOPLA-read: A = ordinary user. Never test real accounts without permission.</p>
+<form method="post" action="{{ url_for('api.run_test',project_id=project.id) }}" class="stack api-run-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="template-id">REQUEST TEMPLATE</label><select name="template_id" id="template-id" required><option value="">Select request...</option>{% for t in templates %}<option value="{{ t.id }}">{{ t.method }} {{ t.url }}</option>{% endfor %}</select>
+<label for="test-type">TEST TYPE</label><select name="test_type" id="test-type"><option value="bola">BOLA: owner vs. non-owner</option><option value="bfla">BFLA: privileged vs. unprivileged</option><option value="bopla_read">BOPLA (read): sensitive JSON fields</option><option value="replay">Single safe GET replay</option>{% if project.lab_mode %}<option value="bopla_write_lab">Mass assignment (local demo ONLY)</option>{% endif %}</select>
+<label for="auth-kind">AUTHENTICATION TYPE</label><select name="auth_kind" id="auth-kind"><option value="bearer">Bearer token</option><option value="cookie">Cookie header</option></select>
+<label for="token-a">IDENTITY A — OWNER / ADMIN / USER</label><input type="password" name="token_a" id="token-a" required autocomplete="off" placeholder="lab-alice or lab-admin">
+<label for="token-b">IDENTITY B — OTHER / NORMAL USER</label><input type="password" name="token_b" id="token-b" autocomplete="off" placeholder="lab-bob or lab-alice (not for BOPLA/replay)">
+<label for="fields">BOPLA RESPONSE FIELDS (COMMA SEPARATED)</label><input name="expected_fields" id="fields" placeholder="internal_score, password_hash, role">
+<label class="checkline confirm-line"><input required type="checkbox" name="confirm_scope"><span>I own or have explicit permission to test this target and these identities. For protected resources, I know which user should have access.</span></label>
+<div class="info-strip">Public-target HTTP execution is disabled by default. Enable it explicitly with AUTHSCOPE_ENABLE_PUBLIC_API_TESTS=1 only when authorized. Lab mass assignment changes a role temporarily and attempts to restore it.</div>
+<button class="btn primary wide" type="submit">Run selected authorization test ↗</button>
+</form></section>
+<section class="panel space-top"><div class="panel-head"><h2>Saved test results</h2><span class="pill">REDACTED EVIDENCE</span></div>
+{% if runs %}<div class="project-list">{% for r in runs %}<a href="{{ url_for('api.run_detail',project_id=project.id,run_id=r.id) }}" class="project-row"><div class="project-avatar">✓</div><div><strong>{{ r.test_type|upper }}</strong><span>{{ r.created_at }}</span></div><span class="pill">{{ r.verdict }}</span><span class="row-arrow">↗</span></a>{% endfor %}</div>{% else %}<div class="empty"><p>No API authorization tests executed yet.</p></div>{% endif %}</section>
+{% endblock %}

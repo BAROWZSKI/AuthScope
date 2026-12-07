@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Scan #{{ job.id }}{% endblock %}{% block breadcrumb %}<a href="{{ url_for('recon.overview',project_id=project.id) }}">Recon</a> / Scan #{{ job.id }}{% endblock %}
+{% block content %}<div class="page-heading flex-heading"><div><span class="eyebrow">SCAN / {{ project.name|upper }}</span><h1>{{ job.tool|title }} run <span class="heading-period">#{{ job.id }}</span></h1><p>{{ job.target }} · Started {{ job.created_at }}</p></div><a class="btn secondary" href="{{ url_for('recon.tool_page',project_id=project.id,tool=job.tool) }}">Back to tool ↗</a></div>
+<section class="panel"><div class="panel-head"><h2>Executed command</h2><span class="pill">CONFIGURATION SNAPSHOT</span></div><code class="cli">{{ job.command_preview }}</code></section>
+<section class="panel space-top"><div class="panel-head"><h2>Live scan results</h2><span class="pill">AUTO-REFRESH</span></div><div id="job-status" hx-get="{{ url_for('recon.job_status',project_id=project.id,job_id=job.id) }}" hx-trigger="load, every 2s" hx-swap="innerHTML">Loading results…</div></section>
+{% endblock %}

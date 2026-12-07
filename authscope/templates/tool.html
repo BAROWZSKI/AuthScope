@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}{{ meta.title }} · {{ project.name }}{% endblock %}{% block breadcrumb %}<a href="{{ url_for('recon.overview',project_id=project.id) }}">Recon</a> / {{ meta.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">RECON / {{ project.scope_host|upper }}</span><h1>{{ meta.title }}<span class="heading-period">.</span></h1><p>{{ meta.subtitle }} · <a class="text-link" href="{{ meta.docs }}" target="_blank" rel="noopener noreferrer">Official flag reference ↗</a></p></div>
+<div class="two-column tool-layout"><section class="panel"><div class="panel-head"><h2>Scan configuration</h2><span class="status-dot {{ 'good' if installed else 'planned' }}">{{ 'BINARY FOUND' if installed else 'INSTALL REQUIRED' }}</span></div>
+<form id="scan-form" method="post" action="{{ url_for('recon.start_job',project_id=project.id,tool=tool) }}" class="stack" hx-boost="false">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+ <label for="target">TARGET {% if tool=='subfinder' %}DOMAIN{% else %}URL{% endif %}</label>
+ <input id="target" type="text" name="target" value="{{ project.scope_host if tool=='subfinder' else 'https://' + project.scope_host }}" spellcheck="false" required>
+ <small>Scope: {{ project.scope_host }}{% if project.include_subdomains %} (authorized subdomains included){% endif %}. Root-level targets only.</small>
+ <div class="divider-label">OPTIONAL FLAGS <span>Unchecked = flag omitted</span></div>
+ {% for key, flag, label, help, default in options %}<label class="option-row"><input type="checkbox" name="{{ key }}" {% if default %}checked{% endif %}><span class="option-desc"><strong>{{ label }}</strong><small>{{ help }}</small><code>{{ flag }}</code></span></label>{% endfor %}
+ <div class="divider-label">EXECUTION LIMITS <span>Always applied for safe defaults</span></div>
+ <div class="triple-input"><div><label for="rate">REQ / SEC</label><input type="number" id="rate" name="rate" min="1" max="10" value="3" required></div><div><label for="concurrency">PARALLEL</label><input type="number" id="concurrency" name="concurrency" min="1" max="5" value="2" required></div><div><label for="timeout">TIMEOUT (S)</label><input type="number" id="timeout" name="timeout" min="3" max="20" value="8" required></div></div>
+ {% if tool=='katana' %}<div><label for="depth">MAX CRAWL DEPTH</label><input type="number" id="depth" name="depth" min="1" max="3" value="2" required></div>{% endif %}
+ <label class="checkline confirm-line"><input type="checkbox" name="authorized" required><span>I own this target or have explicit authorization; its rules permit this scan.</span></label>
+ <div class="info-strip">No arbitrary command flags. One scan at a time. 360-second execution cap. CLI scanners are external dependencies, installed separately on Ubuntu.</div>
+ <button class="btn primary wide" type="submit" {% if not installed %}disabled title="Install the tool first"{% endif %}>Queue {{ meta.title }} scan <span>↗</span></button>
+ </form></section>
+<section class="right-panel"><section class="panel preview-card"><div class="panel-head"><h2>Command preview</h2><span class="pill">READ ONLY</span></div><p class="muted small">Every option is translated into an argument list, never a shell command. Checkboxes you disable disappear from the preview.</p><button class="btn secondary wide preview-button" type="button" id="refresh-preview">Refresh preview ↻</button><div id="command-preview" class="command-container"><span class="muted">Choose options to see generated command.</span></div></section>
+<section class="panel space-top"><div class="panel-head"><h2>Previous {{ meta.title }} runs</h2></div>{% if jobs %}{% for job in jobs %}<a class="project-row" href="{{ url_for('recon.job_detail',project_id=project.id,job_id=job.id) }}"><div class="project-avatar">↗</div><div><strong>#{{ job.id }} {{ job.status|upper }}</strong><span>{{ job.created_at }}</span></div><span class="row-arrow">↗</span></a>{% endfor %}{% else %}<div class="empty"><p>No previous {{ meta.title }} runs.</p></div>{% endif %}</section>
+</section></div>
+<script type="application/json" id="preview-meta">{"url":{{ url_for('recon.tool_preview',project_id=project.id,tool=tool)|tojson }}}</script>
+{% endblock %}
